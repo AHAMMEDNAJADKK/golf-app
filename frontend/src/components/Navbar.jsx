@@ -4,7 +4,7 @@ export default function Navbar() {
   const navigate = useNavigate();
 
   const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user")); // 👈 we will store this
+  const user = JSON.parse(localStorage.getItem("user"));
 
   const logout = () => {
     localStorage.removeItem("token");
@@ -24,14 +24,23 @@ export default function Navbar() {
           </>
         ) : (
           <>
-            {/* 👤 USER */}
+            {/* 👤 USER LINKS */}
             {!user?.isAdmin && (
-              <Link to="/dashboard" style={styles.link}>Dashboard</Link>
+              <>
+                <Link to="/profile" style={styles.link}>Profile</Link>
+                <Link to="/scores" style={styles.link}>Scores</Link>
+                <Link to="/add-score" style={styles.link}>Add Score</Link>
+                <Link to="/charity" style={styles.link}>Charity</Link>
+              </>
             )}
 
-            {/* 🛠 ADMIN */}
+            {/* 🛠 ADMIN LINKS */}
             {user?.isAdmin && (
-              <Link to="/admin" style={styles.link}>Admin Panel</Link>
+              <>
+                <Link to="/admin/users" style={styles.link}>Users</Link>
+                <Link to="/admin/run-draw" style={styles.link}>Run Draw</Link>
+                <Link to="/admin/results" style={styles.link}>Results</Link>
+              </>
             )}
 
             <button onClick={logout} style={styles.logout}>
@@ -54,25 +63,20 @@ const styles = {
     color: "white",
     boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
   },
-
   logo: {
     margin: 0,
     fontSize: "22px",
     fontWeight: "bold"
   },
-
   links: {
     display: "flex",
     alignItems: "center",
     gap: "20px"
   },
-
   link: {
     color: "white",
-    textDecoration: "none",
-    fontSize: "16px"
+    textDecoration: "none"
   },
-
   logout: {
     background: "red",
     color: "white",

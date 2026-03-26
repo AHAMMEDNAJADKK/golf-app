@@ -1,12 +1,13 @@
 import { useState } from "react";
 import axios from "axios";
-import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useNavigate, Link } from "react-router-dom"; // ✅ FIXED
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const navigate = useNavigate(); // ✅ for redirect
+  const navigate = useNavigate();
 
   const login = async () => {
     try {
@@ -15,22 +16,24 @@ export default function Login() {
         password
       });
 
-      // ✅ save token
+      // ✅ save data
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      alert("Login success");
+      toast.success("Login Successful ✅");
 
-      // ✅ REDIRECT BASED ON ROLE
-      if (res.data.user.isAdmin) {
-        navigate("/admin");       // Admin Dashboard
-      } else {
-        navigate("/dashboard");   // User Dashboard
-      }
+      // 🔥 CORRECT REDIRECT
+      setTimeout(() => {
+        if (res.data.user.isAdmin) {
+          navigate("/admin/users");   // ✅ correct route
+        } else {
+          navigate("/profile");       // ✅ correct route
+        }
+      }, 1000);
 
     } catch (err) {
       console.log(err.response?.data);
-      alert(err.response?.data?.msg || "Login failed");
+      toast.error(err.response?.data?.msg || "Login failed ❌");
     }
   };
 

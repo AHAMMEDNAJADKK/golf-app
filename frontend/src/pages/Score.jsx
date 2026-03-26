@@ -1,5 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 export default function Score() {
   const [value, setValue] = useState("");
@@ -17,7 +18,7 @@ export default function Score() {
       }
     );
 
-    alert("Score added");
+    toast.success("Score added ✅");
   };
 
   return (

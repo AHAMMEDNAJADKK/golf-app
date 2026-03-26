@@ -1,6 +1,8 @@
 import { useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -8,20 +10,26 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [isAdmin, setIsAdmin] = useState(false); // ✅ NEW
 
+  const navigate = useNavigate();
+
   const register = async () => {
     try {
-      const res = await axios.post("http://localhost:5000/api/auth/register", {
+      await axios.post("http://localhost:5000/api/auth/register", {
         name,
         email,
         password,
-        isAdmin // ✅ send role
+        isAdmin,
       });
 
-      alert(res.data.msg);
+      toast.success("Registered Successfully 🎉");
 
+      // 🔥 REDIRECT TO LOGIN
+      setTimeout(() => {
+        navigate("/");
+      }, 1000);
     } catch (err) {
       console.log(err.response?.data);
-      alert(err.response?.data?.msg || "Registration failed");
+      toast.error(err.response?.data?.msg || "Registration failed ❌");
     }
   };
 
@@ -30,15 +38,9 @@ export default function Register() {
       <div className="card">
         <h2>Register</h2>
 
-        <input
-          placeholder="Name"
-          onChange={(e) => setName(e.target.value)}
-        />
+        <input placeholder="Name" onChange={(e) => setName(e.target.value)} />
 
-        <input
-          placeholder="Email"
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <input placeholder="Email" onChange={(e) => setEmail(e.target.value)} />
 
         <input
           type="password"
