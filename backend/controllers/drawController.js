@@ -14,37 +14,67 @@ const generateRandomNumbers = () => {
 
 // 🎯 Match calculation
 const getMatchCount = (userScores, drawNumbers) => {
-  const values = userScores.map(s => s.value);
-  return values.filter(num => drawNumbers.includes(num)).length;
+  const values = userScores.map((s) => s.value);
+  return values.filter((num) => drawNumbers.includes(num)).length;
 };
 
+// 📥 GET ALL PUBLISHED DRAWS
+export const getDraws = async (req, res) => {
+  try {
+    const draws = await Draw.find({ isPublished: true }).sort({
+      createdAt: -1,
+    });
 
+    res.json(draws);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
 
-// 🚀 RUN DRAW (SAVE IN DB)
+// 🚀 RUN DRAW (WITH JACKPOT)
 export const runDraw = async (req, res) => {
   try {
+    // ✅ ADMIN CHECK (FIXED POSITION)
+    if (!req.user?.isAdmin) {
+      return res.status(403).json({ msg: "Admin only" });
+    }
+
     const users = await User.find({ isSubscribed: true });
 
     const drawNumbers = generateRandomNumbers();
 
     const results = [];
 
-    users.forEach(user => {
+    users.forEach((user) => {
       const matchCount = getMatchCount(user.scores, drawNumbers);
 
       if (matchCount >= 3) {
         results.push({
           userId: user._id,
           matchCount,
-          prizeType: `${matchCount}-match`
+          prizeType: `${matchCount}-match`,
         });
       }
     });
 
+    // 🎯 JACKPOT LOGIC
+    const hasWinner = results.some((r) => r.matchCount === 5);
+
+    let jackpot = 1000;
+
+    if (!hasWinner) {
+      const lastDraw = await Draw.findOne().sort({ createdAt: -1 });
+
+      if (lastDraw && lastDraw.jackpot) {
+        jackpot = lastDraw.jackpot + 1000;
+      }
+    }
+
     const draw = await Draw.create({
       drawNumbers,
       results,
-      isPublished: false   // important
+      isPublished: false,
+      jackpot,
     });
 
     res.json(draw);
@@ -53,8 +83,6 @@ export const runDraw = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
-
-
 
 // 🧪 SIMULATE DRAW (NO SAVE)
 export const simulateDraw = async (req, res) => {
@@ -65,14 +93,14 @@ export const simulateDraw = async (req, res) => {
 
     const results = [];
 
-    users.forEach(user => {
+    users.forEach((user) => {
       const matchCount = getMatchCount(user.scores, drawNumbers);
 
       if (matchCount >= 3) {
         results.push({
           userId: user._id,
           matchCount,
-          prizeType: `${matchCount}-match`
+          prizeType: `${matchCount}-match`,
         });
       }
     });
@@ -80,7 +108,7 @@ export const simulateDraw = async (req, res) => {
     res.json({
       drawNumbers,
       results,
-      simulation: true
+      simulation: true,
     });
 
   } catch (err) {
@@ -88,11 +116,13 @@ export const simulateDraw = async (req, res) => {
   }
 };
 
-
-
 // 📢 PUBLISH DRAW
 export const publishDraw = async (req, res) => {
   try {
+    if (!req.user?.isAdmin) {
+      return res.status(403).json({ msg: "Admin only" });
+    }
+
     const draw = await Draw.findById(req.params.id);
 
     if (!draw) {
@@ -105,7 +135,7 @@ export const publishDraw = async (req, res) => {
 
     res.json({
       msg: "Draw published successfully",
-      draw
+      draw,
     });
 
   } catch (err) {

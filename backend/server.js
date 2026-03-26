@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import authRoutes from "./routes/authRoutes.js";
 import scoreRoutes from "./routes/scoreRoutes.js"
 import drawRoutes from "./routes/drawRoutes.js"
+import adminRoutes from "./routes/adminRoutes.js"
 
 dotenv.config();
 
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use("/api/auth",authRoutes)
 app.use("/api/scores",scoreRoutes);
 app.use("/api/draw",drawRoutes)
+app.use("/api/admin",adminRoutes)
 
 app.get("/", (req, res) => {
   res.send("API is running...");
