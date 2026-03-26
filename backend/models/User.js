@@ -1,22 +1,29 @@
 import mongoose from "mongoose";
 
-const userSchema = new mongoose.Schema({
-  name: String,
-  email: { type: String, unique: true },
-  password: String,
+const userSchema = new mongoose.Schema(
+  {
+    name: String,
+    email: { type: String, unique: true },
+    password: String,
 
-  scores: [
-    {
-      value: Number,
-      date: Date
-    }
-  ],
+    scores: [
+      {
+        value: Number,
+        date: Date,
+      },
+    ],
 
-  isSubscribed: {
-    type: Boolean,
-    default: true
-  }
+    isSubscribed: {
+      type: Boolean,
+      default: true,
+    },
 
-}, { timestamps: true });
+    isAdmin: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  { timestamps: true },
+);
 
 export default mongoose.model("User", userSchema);
